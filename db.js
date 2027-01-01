@@ -1,6 +1,10 @@
 // db.js
+const path = require("path");
+const fs = require("fs");
 const sqlite3 = require("sqlite3").verbose();
-const db = new sqlite3.Database("./imageboard.db");
+const dataDir = process.env.DATA_DIR || __dirname;
+fs.mkdirSync(dataDir, { recursive: true });
+const db = new sqlite3.Database(path.join(dataDir, "imageboard.db"));
 
 db.serialize(() => {
     db.run(`CREATE TABLE IF NOT EXISTS users (

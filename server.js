@@ -6,23 +6,34 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const SQLiteStore = require("connect-sqlite3")(session);
 const db = require("./db");
 
+const DATA_DIR = process.env.DATA_DIR || __dirname;
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(DATA_DIR, "uploads");
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+if (!process.env.SESSION_SECRET) {
+    console.warn("WARNING: SESSION_SECRET is not set. Set a strong SESSION_SECRET environment variable in production.");
+}
 app.use(session({
     secret: process.env.SESSION_SECRET || "change-this-secret",
+    store: new SQLiteStore({ db: "sessions.sqlite", dir: DATA_DIR }),
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true }
+    cookie: { httpOnly: true, sameSite: "lax", secure: "auto" }
 }));
-app.use(express.static("public"));
-app.use("/uploads", express.static("uploads"));
+app.use(express.static(path.join(__dirname, "public")));
+app.use("/uploads", express.static(UPLOAD_DIR));
 
 // Only allow common image types, max 5 MB
 const upload = multer({
-    dest: "uploads/",
+    dest: UPLOAD_DIR,
     limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
         const ok = /image\/(png|jpeg|gif|webp)/.test(file.mimetype);
@@ -305,14 +316,14 @@ app.post("/api/profile/avatar", requireAuth, (req, res) => {
         if (!req.file) return res.status(400).json({ error: "Missing file" });
         const ext = path.extname(req.file.originalname).toLowerCase() || ".jpg";
         const safeName = "avatar-" + real.id + "-" + Date.now() + ext;
-        const finalPath = path.join("uploads", safeName);
+        const finalPath = path.join(UPLOAD_DIR, safeName);
         fs.renameSync(req.file.path, finalPath);
         db.get("SELECT avatar_path FROM users WHERE id = ?", [real.id], (err, row) => {
             const old = row && row.avatar_path;
             db.run("UPDATE users SET avatar_path = ? WHERE id = ?", ["/uploads/" + safeName, real.id], function (err2) {
                 if (err2) return res.status(500).json({ error: "DB error" });
                 if (old && old.startsWith("/uploads/avatar-")) {
-                    const oldPath = path.join(__dirname, old.replace(/^\//, ""));
+                    const oldPath = path.join(UPLOAD_DIR, path.basename(old));
                     fs.unlink(oldPath, () => {});
                 }
                 res.json({ ok: true, avatar_path: "/uploads/" + safeName });
@@ -404,7 +415,7 @@ app.delete("/api/profile/avatar", requireAuth, (req, res) => {
         db.run("UPDATE users SET avatar_path = '' WHERE id = ?", [real.id], function (err2) {
             if (err2) return res.status(500).json({ error: "DB error" });
             if (old && old.startsWith("/uploads/avatar-")) {
-                const oldPath = path.join(__dirname, old.replace(/^\//, ""));
+                const oldPath = path.join(UPLOAD_DIR, path.basename(old));
                 fs.unlink(oldPath, () => {});
             }
             res.json({ ok: true });
@@ -520,7 +531,7 @@ app.post("/api/posts", requireAuth, (req, res) => {
             // Keep a safe extension
             const ext = path.extname(req.file.originalname).toLowerCase() || ".jpg";
             const safeName = req.file.filename + ext;
-            fs.renameSync(req.file.path, path.join("uploads", safeName));
+            fs.renameSync(req.file.path, path.join(UPLOAD_DIR, safeName));
 
             db.run(
                 "INSERT INTO posts (user_id, board, title, body, image_path, tags) VALUES (?, ?, ?, ?, ?, ?)",
@@ -645,7 +656,7 @@ app.delete("/api/posts/:id", requireAuth, (req, res) => {
         db.run("DELETE FROM posts WHERE id = ?", [post.id], () => {
             // remove image file from disk (if any)
             if (post.image_path) {
-                const filePath = path.join(__dirname, post.image_path.replace(/^\//, ""));
+                const filePath = path.join(UPLOAD_DIR, path.basename(post.image_path));
                 fs.unlink(filePath, () => res.json({ ok: true })); // ignore unlink errors
             } else {
                 res.json({ ok: true });
@@ -654,5 +665,34 @@ app.delete("/api/posts/:id", requireAuth, (req, res) => {
     });
 });
 
+// Optional admin bootstrap via env vars (useful on fresh cloud databases)
+function bootstrapAdminFromEnv() {
+    const username = String(process.env.ADMIN_USERNAME || "").trim();
+    if (!username) return;
+    const password = String(process.env.ADMIN_PASSWORD || "");
+    db.get("SELECT id, role FROM users WHERE username = ?", [username], (err, row) => {
+        if (err) { console.error("[admin-bootstrap] DB error:", err.message); return; }
+        if (row) {
+            if (row.role !== "admin") {
+                db.run("UPDATE users SET role = ? WHERE id = ?", ["admin", row.id], (e) => {
+                    if (e) console.error("[admin-bootstrap] Promote failed:", e.message);
+                    else console.log(`[admin-bootstrap] Promoted "${username}" to admin.`);
+                });
+            }
+            return;
+        }
+        if (password.length < 6) {
+            console.log(`[admin-bootstrap] User "${username}" not found. Register it on the site first (or set ADMIN_PASSWORD >= 6 chars to auto-create), then restart.`);
+            return;
+        }
+        const hash = bcrypt.hashSync(password, 10);
+        db.run("INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')", [username, hash], (e) => {
+            if (e) console.error("[admin-bootstrap] Create admin failed:", e.message);
+            else console.log(`[admin-bootstrap] Created admin account "${username}".`);
+        });
+    });
+}
+setTimeout(bootstrapAdminFromEnv, 1500);
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Running on http://localhost:${PORT}`));
+app.listen(PORT, "0.0.0.0", () => console.log(`Running on port ${PORT} (DATA_DIR=${DATA_DIR})`));
