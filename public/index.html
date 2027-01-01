@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Imageboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>(function(){var t=localStorage.getItem('theme')||'lesbian-light'; if(t==='light')t='lesbian-light'; if(t==='dark')t='lesbian-dark'; document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+  <header class="topbar">
+<h1>/img/ - My Imageboard</h1>
+    <nav id="auth-nav">
+      <a href="login.html">Log in</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <!-- Tabs (boards) -->
+  <nav class="tabs">
+    <button class="tab active" data-board="">All</button>
+    <button class="tab" data-board="art">Art</button>
+    <button class="tab" data-board="fics">Fics</button>
+    <button class="tab" data-board="games">Games</button>
+  </nav>
+
+  <!-- Search -->
+  <form id="search-form" class="search">
+    <input id="search-input" type="search" placeholder="Search posts..." />
+    <button type="submit">Search</button>
+  </form>
+
+  <!-- Post form (text for everyone logged in, image upload for admins only) -->
+  <section class="panel">
+    <h2>New post</h2>
+    <p id="post-form-note" class="muted">Log in to post. Image uploads are admin-only.</p>
+    <form id="post-form">
+      <input name="title" placeholder="Title" required />
+      <select name="board">
+        <option value="art">Art</option>
+        <option value="fics">Fics</option>
+        <option value="games">Games</option>
+      </select>
+      <textarea name="body" placeholder="Message (required for text posts, optional for image posts)"></textarea>
+      <input name="tags" placeholder="Tags (comma separated, e.g. cats, oc, funny)" />
+      <div id="image-field" style="display:none;">
+        <label class="muted" for="image-input">Image (admin only)</label>
+        <input id="image-input" name="image" type="file" accept="image/*" />
+      </div>
+      <button type="submit" id="post-submit">Post</button>
+    </form>
+    <p id="upload-status" class="status"></p>
+  </section>
+
+  <!-- Posts grid -->
+  <main id="posts" class="grid"></main>
+
+  <script src="app.js"></script>
+</body>
+</html>

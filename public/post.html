@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>(function(){var t=localStorage.getItem('theme')||'lesbian-light'; if(t==='light')t='lesbian-light'; if(t==='dark')t='lesbian-dark'; document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html">← Back</a>
+    <h1 id="post-title">Post</h1>
+  </header>
+
+  <main class="panel">
+    <img id="post-image" class="full-image" alt="" />
+    <p id="post-meta" class="muted"></p>
+    <div id="author-info" class="author-info">
+      <img id="author-avatar" class="avatar small" alt="Author avatar" style="display:none;" />
+      <p id="author-bio" class="muted author-bio"></p>
+    </div>
+    <p id="post-body"></p>
+    <div id="post-tags" class="tags"></div>
+    <div class="post-actions">
+      <button id="fav-btn" type="button" hidden>Favorite</button>
+      <button id="edit-btn" type="button" hidden>Edit post</button>
+      <button id="delete-btn" class="danger" hidden>Delete post</button>
+    </div>
+
+    <form id="edit-form" class="edit-form" hidden>
+      <h3>Edit post</h3>
+      <input id="edit-title" name="title" placeholder="Title" required />
+      <select id="edit-board" name="board">
+        <option value="art">Art</option>
+        <option value="fics">Fics</option>
+        <option value="games">Games</option>
+      </select>
+      <textarea id="edit-body" name="body" placeholder="Message"></textarea>
+      <input id="edit-tags" name="tags" placeholder="Tags (comma separated)" />
+      <div class="post-actions">
+        <button type="submit">Save changes</button>
+        <button type="button" id="edit-cancel">Cancel</button>
+      </div>
+      <p id="edit-status" class="status"></p>
+    </form>
+  </main>
+
+  <section class="panel">
+    <h2>Comments</h2>
+    <div id="comments"></div>
+    <form id="comment-form">
+      <textarea id="comment-body" placeholder="Write a comment..." required></textarea>
+      <button type="submit">Comment</button>
+    </form>
+    <p id="comment-status" class="status"></p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

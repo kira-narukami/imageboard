@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Favorites - Imageboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>(function(){var t=localStorage.getItem('theme')||'lesbian-light'; if(t==='light')t='lesbian-light'; if(t==='dark')t='lesbian-dark'; document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Favorites</h1>
+    <nav id="auth-nav">
+      <a href="login.html">Log in</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <nav class="tabs">
+    <a class="tab-link" href="index.html">[ Back to board ]</a>
+  </nav>
+
+  <section class="panel">
+    <h2>Your saved posts</h2>
+    <p class="muted">Logged-in favorites are saved to your account. Guest favorites are saved on this browser only.</p>
+    <p id="fav-status" class="status"></p>
+  </section>
+
+  <main id="favorites" class="grid"></main>
+
+  <script src="app.js"></script>
+</body>
+</html>

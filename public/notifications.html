@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notifications - Imageboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>(function(){var t=localStorage.getItem('theme')||'lesbian-light'; if(t==='light')t='lesbian-light'; if(t==='dark')t='lesbian-dark'; document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Notifications</h1>
+    <nav id="auth-nav">
+      <a href="login.html">Log in</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <nav class="tabs">
+    <a class="tab-link" href="index.html">[ Back to board ]</a>
+  </nav>
+
+  <main class="panel" id="notifications-page">
+    <div class="post-actions">
+      <button id="mark-notifs-read" type="button">Mark all as read</button>
+    </div>
+    <p id="notifs-status" class="status"></p>
+    <div id="notifications-list"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Account Settings - Imageboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>(function(){var t=localStorage.getItem('theme')||'lesbian-light'; if(t==='light')t='lesbian-light'; if(t==='dark')t='lesbian-dark'; document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Account Settings</h1>
+    <nav id="auth-nav">
+      <a href="login.html">Log in</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <nav class="tabs">
+    <a class="tab-link" href="index.html">[ Back to board ]</a>
+  </nav>
+
+  <main id="settings-page">
+    <section class="panel narrow">
+      <h2>Appearance</h2>
+      <label for="theme-select"><strong>Theme</strong></label>
+      <select id="theme-select">
+        <option value="lesbian-light">Lesbian - Light</option>
+        <option value="lesbian-dark">Lesbian - Dark</option>
+        <option value="trans-light">Trans - Light</option>
+        <option value="trans-dark">Trans - Dark</option>
+      </select>
+      <p id="settings-msg" class="status"></p>
+    </section>
+
+    <section class="panel narrow">
+      <h2>Account</h2>
+      <div id="account-info">
+        <p class="muted">Loading...</p>
+      </div>
+      <button id="settings-logout" type="button">Log out</button>
+    </section>
+
+    <section class="panel narrow">
+      <h2>Email (optional)</h2>
+      <p class="muted">Add an email to your account. Verification is optional.</p>
+      <form id="email-form">
+        <input id="email-input" name="email" type="email" placeholder="you@example.com (leave blank to remove)" />
+        <button type="submit">Save email</button>
+      </form>
+      <div class="post-actions">
+        <button type="button" id="send-verification-btn">Send verification link</button>
+      </div>
+      <p id="email-status" class="status"></p>
+      <p id="email-dev-link" class="status"></p>
+    </section>
+
+    <section class="panel narrow">
+      <h2>Profile</h2>
+      <div class="profile-preview">
+        <img id="profile-avatar-preview" class="avatar" alt="Avatar preview" />
+        <div class="muted">Profile picture</div>
+      </div>
+      <form id="avatar-form" enctype="multipart/form-data">
+        <input id="avatar-input" name="avatar" type="file" accept="image/*" />
+        <div class="post-actions">
+          <button type="submit">Upload avatar</button>
+          <button type="button" id="remove-avatar-btn">Remove avatar</button>
+        </div>
+      </form>
+      <form id="profile-form">
+        <label for="display-name"><strong>Display name</strong></label>
+        <input id="display-name" name="display_name" placeholder="Display name (optional)" maxlength="40" />
+        <label for="bio"><strong>Bio</strong></label>
+        <textarea id="bio" name="bio" placeholder="Write a short bio..." maxlength="300"></textarea>
+        <button type="submit">Save profile</button>
+      </form>
+      <p id="profile-msg" class="status"></p>
+    </section>
+
+    <section class="panel narrow">
+      <h2>Change password</h2>
+      <form id="password-form">
+        <input name="currentPassword" type="password" placeholder="Current password" required />
+        <input name="newPassword" type="password" placeholder="New password (min 6 chars)" required />
+        <button type="submit">Change password</button>
+      </form>
+      <p id="password-msg" class="status"></p>
+    </section>
+
+    <section class="panel narrow">
+      <h2>Tag blacklist</h2>
+      <p class="muted">Posts with these tags will be hidden from the board list on this browser. Separate tags with commas.</p>
+      <form id="blacklist-form">
+        <input id="blacklist-input" name="blacklist" placeholder="e.g. spoilers, nsfw" />
+        <button type="submit">Save blacklist</button>
+      </form>
+      <p id="blacklist-msg" class="status"></p>
+    </section>
+
+    <section class="panel narrow" id="admin-tools" hidden>
+      <h2>Admin testing</h2>
+      <p class="muted">Pose as a normal user or guest to test the site. This only affects your session.</p>
+      <div class="post-actions">
+        <button type="button" id="view-as-user">Pose as normal user</button>
+        <button type="button" id="view-as-guest">Pose as guest</button>
+        <button type="button" id="view-as-self">Return to admin</button>
+      </div>
+      <p id="view-as-msg" class="status"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
